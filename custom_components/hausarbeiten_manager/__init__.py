@@ -19,10 +19,10 @@ from homeassistant.util import dt as dt_util
 from .family_access import allows, require, register
 from . import vacation_client
 from .engine import (CHILDREN, actor_for, can_edit, can_manage_settings, complete, delete_task, empty_data,
-                     migrate_vacation, occurrences, reopen, save_task, save_vacation, visible_people, vacation_on)
+                     migrate_vacation, agenda_occurrences, reopen, save_task, save_vacation, visible_people, vacation_on)
 
 DOMAIN = 'hausarbeiten_manager'
-VERSION = '0.5.0'
+VERSION = '0.5.1'
 SIGNAL = DOMAIN + '_updated'
 _LOGGER = logging.getLogger(__name__)
 
@@ -144,7 +144,7 @@ class Manager:
         return {'revision': self.data['revision'], 'today': today.isoformat(),
                 'person': actor['person'], 'parent': actor['parent'],
                 'settings_allowed': can_manage_settings(actor), 'people': people,
-                'tasks': tasks, 'occurrences': occurrences(effective, people, today, today+timedelta(days=6), include_done=True),
+                'tasks': tasks, 'occurrences': agenda_occurrences(effective, people, today),
                 'vacation':vacation_client.status(self.hass,self.legacy_vacation(),DOMAIN),'vacation_active': effective.get('vacation_enabled', False),
                 'vacations': deepcopy(effective['vacations']) if can_manage_settings(actor) else [], 'version': VERSION}
 

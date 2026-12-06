@@ -96,6 +96,17 @@ class LiveSyncTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(OSError):await self.manager.mutate(PAUL,0,'complete',{'task_id':ident,'person':'Paul','date':'2026-11-09'})
         self.assertEqual(len(conn.events),1);self.assertEqual(self.manager.data['revision'],0)
 
+    async def test_rollover_retains_overdue_and_completion_notifies_parent(self):
+        self.manager.data=e.save_task(e.empty_data(),raw(start='2026-11-08',assignees=['Paul']),PARENT)
+        ident=self.manager.data['tasks'][0]['id']
+        self.assertEqual(self.manager.snapshot(PAUL)['occurrences'][0]['date'],'2026-11-08')
+        self.assertEqual(self.manager.snapshot(e.actor_for('max',MAPPING))['occurrences'],[])
+        conn=self.connection('v');await self.subscribe(self.hass,conn,{'id':1})
+        await self.manager.mutate(PAUL,0,'complete',{'task_id':ident,'person':'Paul','date':'2026-11-08'})
+        self.assertEqual(self.manager.snapshot(PAUL)['occurrences'],[])
+        self.assertEqual(self.manager.snapshot(PARENT)['occurrences'],[])
+        self.assertEqual(len(conn.events),2)
+
     async def test_day_rollover_emits_refresh(self):
         conn=self.connection('v');await self.subscribe(self.hass,conn,{'id':1})
         self.manager.last_day=date(2026,11,8)

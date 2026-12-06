@@ -10,9 +10,16 @@ const Card=window.customElements.get('hausarbeiten-manager-card');
 const row=(person,id)=>({id,task_id:id,person,date:'2026-11-09',title:'Zimmer',description:'<img src=x>'});
 const data={revision:0,today:'2026-11-09',person:'Vera',parent:true,settings_allowed:true,tasks:[],occurrences:[row('Paul','p'),row('Maximilian','m')],vacations:[],vacation_active:false};
 (async()=>{const card=new Card();card.setConfig({});card._data=data;card._user='v';const calls=[];card._hass={user:{id:'v'},callWS:async msg=>{calls.push(msg);return {...card._data,revision:card._data.revision+1,occurrences:card._data.occurrences.map(r=>r.task_id===msg.task_id&&r.person===msg.person?{...r,completed:msg.type.endsWith('/complete')}:r)}}};card.render();
+const initialRows=card._data.occurrences;
+card._data={...data,occurrences:[{...row('Paul','overdue'),date:'2025-11-08'},...initialRows,{...row('Paul','future'),date:'2026-11-15'}]};card.render();
+assert.equal(card.shadowRoot.querySelectorAll('.day').length,3);
+assert.match(card.shadowRoot.querySelector('[data-day="2025-11-08"]').textContent,/Überfällig.*2025/);
+assert.match(card.shadowRoot.querySelector('[data-day="2026-11-09"]').textContent,/Heute/);
+assert.ok(card.shadowRoot.querySelector('[data-day="2026-11-15"]'));
+card._data=data;card.render();
 assert.equal(card.shadowRoot.querySelectorAll('.day').length,1);assert.equal(card.shadowRoot.querySelectorAll('.row').length,1);assert.equal(card.shadowRoot.querySelectorAll('[data-ui-completion] input').length,0);assert.equal(card.shadowRoot.querySelectorAll('.assignee').length,2);
 assert.equal(card.shadowRoot.querySelectorAll('.identity').length,0);assert.equal(card.shadowRoot.querySelector('.footer'),null);assert.equal(card.shadowRoot.querySelector('[data-refresh]'),null);assert.equal(card.shadowRoot.querySelector('.tabs'),null);
-card.shadowRoot.querySelector('[data-page="settings"]').click();assert.equal(card.shadowRoot.querySelectorAll('[data-action="add"]').length,1);assert.equal(card.shadowRoot.querySelectorAll('[data-action="vacation"][role="switch"]').length,0);assert.equal(card.shadowRoot.querySelectorAll('input[type="date"]').length,0);assert.match(card.shadowRoot.querySelector('.version-info').textContent,/0\.5\.0/);
+card.shadowRoot.querySelector('[data-page="settings"]').click();assert.equal(card.shadowRoot.querySelectorAll('[data-action="add"]').length,1);assert.equal(card.shadowRoot.querySelectorAll('[data-action="vacation"][role="switch"]').length,0);assert.equal(card.shadowRoot.querySelectorAll('input[type="date"]').length,0);assert.match(card.shadowRoot.querySelector('.version-info').textContent,/0\.5\.1/);
 card._data={...data,parent:false,settings_allowed:false,person:'Paul',occurrences:[row('Paul','p')]};card.render();assert.equal(card._tab,'calendar');assert.equal(card.shadowRoot.querySelectorAll('[data-page="settings"],[data-action="vacation"]').length,0);assert.match(card.shadowRoot.querySelector('[data-action="add"]').textContent,/Einmalige Arbeit/);
 {const input=card.shadowRoot.querySelector('[data-ui-completion] input');input.checked=!input.checked;input.dispatchEvent(new window.Event('change',{bubbles:true}));}await new Promise(r=>setImmediate(r));assert.equal(calls[0].person,'Paul');
 assert.ok(card.shadowRoot.querySelector('.row.completed'));
@@ -25,7 +32,7 @@ assert.equal(card.shadowRoot.querySelector('[data-ui-completion] input').checked
 assert.match(card.shadowRoot.querySelector('.pill').textContent,/1 offen/);
 
 card.shadowRoot.querySelector('.day .settings-fold').click();card.render();assert.equal(card.shadowRoot.querySelector('.day .settings-fold').getAttribute('aria-expanded')==='true',false);card.shadowRoot.querySelector('.day .settings-fold').click();card.render();assert.equal(card.shadowRoot.querySelector('.day .settings-fold').getAttribute('aria-expanded')==='true',true);
-card._data={...card._data,occurrences:[]};card.render();assert.equal(card.shadowRoot.querySelectorAll('.day').length,0);assert.match(card.shadowRoot.querySelector('.notice').textContent,/Keine offenen/);// Parents see each child's completion but cannot toggle either child.
+card._data={...card._data,occurrences:[]};card.render();assert.equal(card.shadowRoot.querySelectorAll('.day').length,0);assert.match(card.shadowRoot.querySelector('.notice').textContent,/Keine überfälligen oder anstehenden/);// Parents see each child's completion but cannot toggle either child.
 card._data={...data,occurrences:[{...row('Paul','p'),completed:true},row('Maximilian','m')]};card.render();
 assert.equal(card.shadowRoot.querySelectorAll('.row').length,1);
 assert.equal(card.shadowRoot.querySelectorAll('.assignee.completed').length,1);

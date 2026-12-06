@@ -1,6 +1,6 @@
 import {UI_CSS, UI_VERSION, navigation, section, row as uiRow, button, iconButton, toggle, field, selectField, dialog as uiDialog, notice, versionInfo, icon, escapeHtml, bindUI, completionRow, dayAgenda, checkboxGroup, weekdayPicker, textareaField, counter, recurrenceEditor, formError, confirmDialog} from './family-ui/1.2.1/family-ui.js';
-/* Hausarbeiten Manager 0.5.0 — no external frontend dependencies. */
-const HM_VERSION='0.5.0';
+/* Hausarbeiten Manager 0.5.1 — no external frontend dependencies. */
+const HM_VERSION='0.5.1';
 const hmEsc=escapeHtml;
 const hmDays=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const hmLabel=t=>{
@@ -38,10 +38,10 @@ class HausarbeitenManagerCard extends HTMLElement{
  dayTitle(day){const d=new Date(day+'T12:00:00');return new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'}).format(d);}
  _rememberDays(){this.shadowRoot.querySelectorAll('[data-day]').forEach(el=>{const expanded=el.querySelector('.settings-fold')?.getAttribute('aria-expanded');if(expanded==='true')this._closedDays.delete(el.dataset.day);else if(expanded==='false')this._closedDays.add(el.dataset.day);});}
  calendar(){
- const rows=this._data.occurrences;this._groups=[];let out='';
- for(let i=0;i<7;i++){
- const date=new Date(this._data.today+'T12:00:00');date.setDate(date.getDate()+i);
- const day=`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+ const rows=this._data.occurrences.filter(row=>!row.completed||row.date>=this._data.today);this._groups=[];let out='';
+ const next=new Date(this._data.today+'T12:00:00');next.setDate(next.getDate()+1);
+ const tomorrow=`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}-${String(next.getDate()).padStart(2,'0')}`;
+ for(const day of [...new Set(rows.map(row=>row.date))].sort()){
  const entries=rows.filter(r=>r.date===day);if(!entries.length)continue;
  const groups=[];
  for(const entry of entries){let group=this._data.parent?groups.find(g=>g.title===entry.title):null;if(!group){group={title:entry.title,rows:[]};groups.push(group);}group.rows.push(entry);}
@@ -50,8 +50,8 @@ class HausarbeitenManagerCard extends HTMLElement{
  const people=[...new Set(group.rows.map(r=>r.person))].map(person=>({id:person,label:person,completed:group.rows.filter(r=>r.person===person).every(r=>r.completed)}));
  return completionRow({id:String(index),title:group.title,description:descriptions.join(' · '),people,readOnly:this._data.parent}).replace('class="setting-row', 'class="row setting-row');
  }).join('');
- out+=`<div class="day" data-day="${day}">${dayAgenda({id:'day-'+day,days:[{title:(i===0?'Heute · ':i===1?'Morgen · ':'')+this.dayTitle(day),expanded:!this._closedDays.has(day),count:entries.filter(r=>!r.completed).length+' offen'+(entries.some(r=>r.completed)?' · '+entries.filter(r=>r.completed).length+' erledigt':''),content}]})}</div>`;
- }return out||notice('Keine offenen Hausarbeiten in den nächsten 7 Tagen.');
+ out+=`<div class="day" data-day="${day}">${dayAgenda({id:'day-'+day,days:[{title:(day<this._data.today?'Überfällig · ':day===this._data.today?'Heute · ':day===tomorrow?'Morgen · ':'')+this.dayTitle(day)+(day.slice(0,4)!==this._data.today.slice(0,4)?' '+day.slice(0,4):''),expanded:!this._closedDays.has(day),count:entries.filter(r=>!r.completed).length+' offen'+(entries.some(r=>r.completed)?' · '+entries.filter(r=>r.completed).length+' erledigt':''),content}]})}</div>`;
+ }return out||notice('Keine überfälligen oder anstehenden Hausarbeiten in den nächsten 7 Tagen.');
  }
  tasks(){return this._data.tasks.length?this._data.tasks.map(task=>hmRow({title:task.title,description:task.assignees.join(' · ')+(task.alternating?' · Abwechselnd (Start: '+task.first_person+')':'')+' · '+hmLabel(task)+' · Ab '+this.dayTitle(task.start)+(task.end?' · bis '+this.dayTitle(task.end):''),trailing:task.editable?iconButton({icon:'edit',label:task.title+' bearbeiten',action:'edit',data:{id:task.id}})+iconButton({icon:'trash',label:task.title+' löschen',action:'delete',danger:true,data:{id:task.id}}):''})).join(''):notice('Noch keine Hausarbeiten angelegt.');}
  settings(){if(!this._data.settings_allowed)return '';return section({id:'tasks',title:'Hausarbeiten',trailing:button({label:'Hausarbeit',icon:'add',action:'add',variant:'primary'}),content:this.tasks()});}

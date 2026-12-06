@@ -1,11 +1,7 @@
-# Hausarbeiten 0.5.0
+# Hausarbeiten Manager 0.5.1
 
-Der Urlaubsmodus wird ausschließlich unter **Family Access → Einstellungen → Urlaubsmodus** bedient. Die eigenen Urlaubsmodus-Bereiche und Schalter entfallen aus Light Manager, Shutter Manager und Hausarbeiten. Die Option „Im Urlaub pausieren“ je Programm bleibt erhalten; Programme ohne diese Option laufen weiter. Hausarbeiten pausieren ohne Änderung ihres Wiederholungsrhythmus und laufen beim Ausschalten ab heute weiter.
+Unerledigte Aufgaben bleiben nach ihrem Fälligkeitsdatum sichtbar. Überfällige Tagesgruppen stehen vor heute und der unveränderten Vorschau auf die nächsten sieben Tage. Das ursprüngliche Datum und die Einteilung bleiben erhalten; bei abwechselnden Aufgaben wird der Rhythmus nicht verschoben. Ältere offene Termine werden aus den gespeicherten Aufgaben wiederhergestellt, ohne zeitliche Abschneidegrenze von einer Woche oder einem Jahr.
 
-Beim ersten Start wird ein bisher aktiver Urlaubsmodus einmalig zentral als aktiv übernommen. Vergangene Urlaubstage aus Hausarbeiten bleiben erhalten. Eine bewusste zentrale Änderung hat Vorrang vor später startenden Anwendungen. Bei vorübergehend fehlendem Family Access bleibt der zuletzt bestätigte Zustand erhalten.
+Beim Erledigen eines überfälligen Termins verschwindet dieser aus der Liste. Für heutige und künftige Termine bleibt die bisherige Darstellung bestehen: erledigt durchgestrichen bis zum Tag nach der Fälligkeit, erneut anklicken öffnet wieder. Urlaubstage erzeugen keine nachzuholenden Aufgaben. Rechte, Eltern-Gruppierung und Live-Synchronisierung bleiben erhalten.
 
-**Update:** zuerst Family Access Manager 1.2.0, danach Light Manager 1.5.0, Shutter Manager 1.9.0 und Hausarbeiten 0.5.0 installieren. Anschließend Home Assistant neu starten und Browser/App vollständig neu laden. Der zentrale Schalter speichert sofort, unabhängig von noch ungespeicherten Rollenänderungen. Bedienen dürfen echte HA-Administratoren und Eigentümer.
-
-Automationen können `family_access_manager.set_vacation` mit `enabled: true/false` verwenden. Die bisherigen Light-/Shutter-Dienste leiten an diesen Dienst weiter und behalten den ursprünglichen HA-Benutzerkontext: echte Administratoren oder vertrauenswürdige HA-Automationen dürfen schalten. Ein reines Anwendungs-Verwaltungsrecht berechtigt nicht zum globalen Umschalten. Alte lokale WebSocket-Schreibzugriffe und Sicherungswerte können den zentralen Modus nicht überschreiben.
-
-
+In HACS aktualisieren, Home Assistant neu starten und Dashboard/App neu laden. Keine neuen Helfer oder Berechtigungen nötig. Es erscheinen auch bisher ausgeblendete ältere, unerledigte Aufgaben.
