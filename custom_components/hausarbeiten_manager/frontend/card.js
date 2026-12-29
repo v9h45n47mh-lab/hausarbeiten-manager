@@ -1,6 +1,6 @@
 import {UI_CSS, UI_VERSION, navigation, section, row as uiRow, button, iconButton, toggle, field, selectField, dialog as uiDialog, notice, versionInfo, icon, escapeHtml, bindUI, completionRow, dayAgenda, checkboxGroup, weekdayPicker, textareaField, counter, recurrenceEditor, formError, confirmDialog} from './family-ui/1.2.1/family-ui.js';
-/* Hausarbeiten Manager 0.5.1 — no external frontend dependencies. */
-const HM_VERSION='0.5.1';
+/* Hausarbeiten Manager 0.5.2 — no external frontend dependencies. */
+const HM_VERSION='0.5.2';
 const hmEsc=escapeHtml;
 const hmDays=['Mo','Di','Mi','Do','Fr','Sa','So'];
 const hmLabel=t=>{

@@ -1,7 +1,7 @@
-# Hausarbeiten Manager 0.5.1
+# Hausarbeiten Manager 0.5.2
 
-Unerledigte Aufgaben bleiben nach ihrem Fälligkeitsdatum sichtbar. Überfällige Tagesgruppen stehen vor heute und der unveränderten Vorschau auf die nächsten sieben Tage. Das ursprüngliche Datum und die Einteilung bleiben erhalten; bei abwechselnden Aufgaben wird der Rhythmus nicht verschoben. Ältere offene Termine werden aus den gespeicherten Aufgaben wiederhergestellt, ohne zeitliche Abschneidegrenze von einer Woche oder einem Jahr.
+Nicht abgehakte Hausarbeiten bleiben bis einschließlich zum zehnten Kalendertag nach ihrer Fälligkeit sichtbar. Ab dem elften Tag verschwinden sie aus der Anzeige. Die Vorschau für heute und die nächsten sechs Tage bleibt erhalten. Beispiel: Fällig am 1. Januar → sichtbar bis einschließlich 11. Januar, ab 12. Januar ausgeblendet.
 
-Beim Erledigen eines überfälligen Termins verschwindet dieser aus der Liste. Für heutige und künftige Termine bleibt die bisherige Darstellung bestehen: erledigt durchgestrichen bis zum Tag nach der Fälligkeit, erneut anklicken öffnet wieder. Urlaubstage erzeugen keine nachzuholenden Aufgaben. Rechte, Eltern-Gruppierung und Live-Synchronisierung bleiben erhalten.
+Die Begrenzung gilt für alle Benutzeransichten und Aufgabenarten. Ausgeblendete Termine werden weder gelöscht noch als erledigt markiert; Wiederholungen und die abwechselnde Einteilung laufen wie bisher weiter. Berechtigungen, Urlaubspausen und Live-Synchronisierung bleiben erhalten.
 
-In HACS aktualisieren, Home Assistant neu starten und Dashboard/App neu laden. Keine neuen Helfer oder Berechtigungen nötig. Es erscheinen auch bisher ausgeblendete ältere, unerledigte Aufgaben.
+In HACS aktualisieren, Home Assistant neu starten und Dashboard/App neu laden. Keine neuen Helfer oder Berechtigungen nötig.

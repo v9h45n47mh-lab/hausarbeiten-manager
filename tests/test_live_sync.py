@@ -107,6 +107,22 @@ class LiveSyncTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.manager.snapshot(PARENT)['occurrences'],[])
         self.assertEqual(len(conn.events),2)
 
+    async def test_tenth_day_expires_for_both_clients_at_day_rollover(self):
+        due=TODAY-timedelta(days=10)
+        self.manager.data=e.save_task(e.empty_data(),raw(start=due.isoformat(),assignees=['Paul']),PARENT)
+        self.manager.last_day=TODAY
+        parent=self.connection('v');child=self.connection('p')
+        for conn in [parent,child]:await self.subscribe(self.hass,conn,{'id':1})
+        self.assertEqual(len(self.manager.snapshot(PAUL)['occurrences']),1)
+        self.assertEqual(len(self.manager.snapshot(PARENT)['occurrences']),1)
+        self.manager.today=lambda:TODAY+timedelta(days=1)
+        await self.manager.tick(None)
+        self.assertEqual(self.manager.snapshot(PAUL)['occurrences'],[])
+        self.assertEqual(self.manager.snapshot(PARENT)['occurrences'],[])
+        self.assertEqual(len(parent.events),2);self.assertEqual(len(child.events),2)
+        self.assertEqual(self.manager.data['done'],{})
+        self.assertEqual(len(self.manager.data['tasks']),1)
+
     async def test_day_rollover_emits_refresh(self):
         conn=self.connection('v');await self.subscribe(self.hass,conn,{'id':1})
         self.manager.last_day=date(2026,11,8)

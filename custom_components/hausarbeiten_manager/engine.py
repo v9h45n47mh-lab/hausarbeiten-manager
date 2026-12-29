@@ -198,29 +198,14 @@ def occurrences(data, people, start, end, include_done=False):
 
 
 def agenda_occurrences(data, people, today):
-    """Unfinished past dates plus the unchanged seven-day preview.
+    """Up to ten days overdue plus the unchanged seven-day preview.
 
-    Keep original dates and assignees. Completed past occurrences disappear,
-    paused dates never turn into overdue work. Chunk historical queries rather
-    than silently dropping anything older than the bounded query API permits.
+    The tenth day after the due date is inclusive. Older occurrences are hidden,
+    not marked completed or deleted. Keep original dates, assignees and rhythm.
     """
-    result = occurrences(data, people, today, today+timedelta(days=6), include_done=True)
-    for task in data['tasks']:
-        if not any(person in people for person in task['assignees']):
-            continue
-        first = iso_date(task['start'])
-        last = today-timedelta(days=1)
-        if task.get('end'):
-            last = min(last, iso_date(task['end']))
-        # A one-time task needs exactly one historical date.
-        if task['kind'] == 'once':
-            last = min(last, first)
-        historical = {**data, 'tasks': [task]}
-        while first <= last:
-            end = min(first+timedelta(days=365), last)
-            result.extend(occurrences(historical, people, first, end))
-            first = end+timedelta(days=1)
-    return sorted(result, key=lambda row: (row['date'], row['person'], row['title'].casefold(), row['id']))
+    result = occurrences(data, people, today-timedelta(days=10),
+                         today+timedelta(days=6), include_done=True)
+    return [row for row in result if not row['completed'] or row['date'] >= today.isoformat()]
 
 
 def save_task(data, raw, actor):

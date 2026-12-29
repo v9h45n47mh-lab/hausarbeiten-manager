@@ -8,10 +8,25 @@ class OverdueTests(unittest.TestCase):
     def data(self, **changes):
         return e.save_task(e.empty_data(),raw(**changes),PARENT)
 
-    def test_once_remains_after_due_even_beyond_year_and_persists_reload(self):
-        data=self.data(start='2024-01-02',assignees=['Paul'])
-        rows=e.agenda_occurrences(json.loads(json.dumps(data)),['Paul'],TODAY)
-        self.assertEqual([(r['date'],r['person']) for r in rows],[('2024-01-02','Paul')])
+    def test_once_visible_through_tenth_day_then_hidden_after_reload(self):
+        for age in [0, 1, 9, 10, 11, 400]:
+            due=TODAY-timedelta(days=age)
+            data=self.data(start=due.isoformat(),assignees=['Paul'])
+            rows=e.agenda_occurrences(json.loads(json.dumps(data)),['Paul'],TODAY)
+            self.assertEqual(len(rows),int(age<=10),age)
+            self.assertEqual(data['done'],{},'Hiding must not mark the task completed')
+            self.assertEqual(len(data['tasks']),1,'Hiding must not delete the task')
+
+    def test_daily_backlog_is_bounded_and_preview_still_has_seven_days(self):
+        data=self.data(start='2024-01-02',assignees=['Paul'],kind='daily')
+        rows=e.agenda_occurrences(data,['Paul'],TODAY)
+        self.assertEqual([r['date'] for r in rows],[(TODAY+timedelta(days=i)).isoformat() for i in range(-10,7)])
+
+    def test_ten_calendar_days_across_year_and_leap_month(self):
+        for due in [date(2026,12,31),date(2028,2,29)]:
+            data=self.data(start=due.isoformat(),assignees=['Paul'])
+            self.assertEqual(len(e.agenda_occurrences(data,['Paul'],due+timedelta(days=10))),1)
+            self.assertEqual(e.agenda_occurrences(data,['Paul'],due+timedelta(days=11)),[])
 
     def test_completed_past_does_not_return_and_future_preview_is_unchanged(self):
         data=self.data(kind='daily',start='2026-11-07',assignees=['Paul'])

@@ -227,3 +227,12 @@ Unerledigte Aufgaben bleiben nach ihrem Fälligkeitsdatum sichtbar. Überfällig
 Beim Erledigen eines überfälligen Termins verschwindet dieser aus der Liste. Für heutige und künftige Termine bleibt die bisherige Darstellung bestehen: erledigt durchgestrichen bis zum Tag nach der Fälligkeit, erneut anklicken öffnet wieder. Urlaubstage erzeugen keine nachzuholenden Aufgaben. Rechte, Eltern-Gruppierung und Live-Synchronisierung bleiben erhalten.
 
 In HACS aktualisieren, Home Assistant neu starten und Dashboard/App neu laden. Keine neuen Helfer oder Berechtigungen nötig. Es erscheinen auch bisher ausgeblendete ältere, unerledigte Aufgaben.
+
+
+## Überfällige Aufgaben ab 0.5.2: maximal zehn Tage
+
+Nicht abgehakte Hausarbeiten bleiben bis einschließlich zum zehnten Kalendertag nach ihrer Fälligkeit sichtbar. Ab dem elften Tag verschwinden sie aus der Anzeige. Die Vorschau für heute und die nächsten sechs Tage bleibt erhalten. Beispiel: Fällig am 1. Januar → sichtbar bis einschließlich 11. Januar, ab 12. Januar ausgeblendet.
+
+Die Begrenzung gilt für alle Benutzeransichten und Aufgabenarten. Ausgeblendete Termine werden weder gelöscht noch als erledigt markiert; Wiederholungen und die abwechselnde Einteilung laufen wie bisher weiter. Berechtigungen, Urlaubspausen und Live-Synchronisierung bleiben erhalten.
+
+In HACS aktualisieren, Home Assistant neu starten und Dashboard/App neu laden. Keine neuen Helfer oder Berechtigungen nötig.
